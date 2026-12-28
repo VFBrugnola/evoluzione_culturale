@@ -8,8 +8,9 @@
 |---|---|---|
 | [Trasmissione orizzontale](https://vfbrugnola.github.io/evoluzione_culturale/orizzontale.html) | p′ = p + c·p(1−p) | Il passaggio tra pari, simile a un'epidemia: curva a S, gruppi chiusi, abbandoni |
 | [Trasmissione verticale uniparentale](https://vfbrugnola.github.io/evoluzione_culturale/verticale.html) | p′ = b·p | Il passaggio da un solo genitore al figlio: il carattere si conserva o si perde |
+| [Trasmissione uno a molti](https://vfbrugnola.github.io/evoluzione_culturale/uno-a-molti.html) | p′ = p + m·(f−p) | Una fonte, venti insegnanti: il nucleo comune diventa uniforme, il margine resta vario; che cosa succede quando la fonte cambia programma |
 
-p è la frequenza dei portatori del carattere, p′ la frequenza al passo successivo (nella verticale, una generazione).
+p è la frequenza dei portatori del carattere, p′ la frequenza al passo successivo (nella verticale, una generazione). La formula della trasmissione uno a molti è una costruzione di questo progetto, non del libro.
 
 Sono modelli: semplificano di proposito fenomeni complessi, e ogni pagina indica le proprie ipotesi. Il repository contiene solo simulazioni e spiegazioni originali, non brani del libro.
 
