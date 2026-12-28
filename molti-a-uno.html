@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trasmissione molti a uno</title>
+<meta name="description" content="Simulazione interattiva della trasmissione culturale molti a uno, cioè la pressione del gruppo sul singolo. 400 individui seguono o abbandonano una norma, per esempio sposarsi, mentre cause esterne regolabili spingono contro di essa. Un grafico mostra quando la norma regge e quando crolla. Conformismo, soglia critica, punto di non ritorno.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mute:light-dark(#6b6f7a,#9a9db0);--line:light-dark(#dfe1e6,#2a2c3d);--blue:light-dark(#1d2bd8,#7d87ff);--new:light-dark(#8a93f0,#c4c9ff);--lost:light-dark(#d1382c,#ff7a6b);--a0:light-dark(#00857a,#2fc4b5);--a1:light-dark(#b07800,#e6b450);--a2:light-dark(#8a3fb0,#c78be8);--a3:light-dark(#c2407f,#f08bb9);--a4:light-dark(#5c7a1f,#a5c85a);--a5:light-dark(#7a5236,#c79a78);--off:light-dark(#d3d6dd,#3a3d52);--panel:light-dark(#f3f4f7,#151726)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:600 clamp(32px,5vw,48px)/1.05 Spectral,Georgia,serif;margin:0 0 10px}
+h2{font:600 26px/1.15 Spectral,Georgia,serif;margin:0 0 14px}
+.eq{font:500 22px/1.3 Spectral,Georgia,serif;margin:0 0 6px}
+.eq i{font-style:italic}
+.lead{color:var(--mute);max-width:68ch;margin:0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(16px,3vw,40px);margin-top:28px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}
+canvas{width:100%;aspect-ratio:1;display:block}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.read{display:flex;flex-wrap:wrap;gap:8px 28px;margin-bottom:10px}
+.read div{font-size:14px;color:var(--mute)}
+.read b{display:block;font:600 34px/1.1 Spectral,Georgia,serif;color:var(--ink)}
+.read .sim b{color:var(--blue)}
+svg{width:100%;height:300px;display:block;overflow:visible}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:6px}
+.key span::before{content:"";display:inline-block;width:22px;height:0;border-top:3px solid var(--blue);vertical-align:middle;margin-right:6px}
+.key .k2::before{border-top:2px dashed var(--mute)}
+.key .k3::before{border-top:1.5px solid var(--new)}
+.ctl{background:var(--panel);margin-top:28px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 28px}
+label{display:block;font-size:14px;font-weight:500}
+label output{float:right;font-weight:600;color:var(--blue)}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select{width:100%;font:16px Inter,sans-serif;height:44px;margin-top:6px;padding:0 10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;grid-column:1/-1}
+button{font:500 16px Inter,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+:root[data-theme=dark] button.main{color:#0d0e18}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.main{color:#0d0e18}}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:4px 0 0}
+.presets{display:flex;flex-wrap:wrap;gap:10px;align-items:center;grid-column:1/-1;font-size:14px;color:var(--mute)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px 36px}
+.notes h3{font:600 19px/1.2 Spectral,Georgia,serif;margin:0 0 6px}
+.notes p{margin:0;font-size:16px}
+.alt{background:var(--panel)}
+.nav{font-size:15px;margin:0 0 18px}.nav a,footer a{color:var(--blue)}footer{font-size:14px;color:var(--mute)}footer p{margin:0;max-width:75ch}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pair h3{font:600 19px/1.2 Spectral,Georgia,serif;margin:0 0 8px}.pair canvas{aspect-ratio:4/5.6}
+.key .k4::before{border-top-color:var(--lost)}
+.dots{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px}.dots i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.same{margin-top:18px;font-size:14px}.same p{margin:0 0 6px;color:var(--mute)}.same div{display:grid;grid-template-columns:90px 1fr 48px;gap:10px;align-items:center}.same i{height:12px;background:var(--panel)}.same u{display:block;height:100%;background:var(--ink)}.same b{text-align:right}
+.ctl h3{grid-column:1/-1;font:600 19px/1.2 Spectral,Georgia,serif;margin:4px 0 -8px}
+.push{margin-top:18px;font-size:14px}.push p{margin:0 0 8px;color:var(--mute)}.push b{color:var(--ink)}.bar{position:relative;height:20px;background:var(--panel);margin-bottom:12px}.bar span{display:flex;height:100%}.bar u{display:block;height:100%}.bar i{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:var(--ink)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <p class="nav"><a href="index.html">Tutte le simulazioni</a> · <a href="orizzontale.html">Trasmissione orizzontale</a> · <a href="verticale.html">Trasmissione verticale uniparentale</a> · <a href="uno-a-molti.html">Trasmissione uno a molti</a></p>
+  <h1>Trasmissione molti a uno</h1>
+  <p class="eq"><i>p′</i> = <i>p</i> + <i>k</i> · <i>p</i> (1 − <i>p</i>)(<i>p</i> − <i>s</i>) − <i>u</i> · <i>p</i></p>
+  <p class="lead">Il gruppo preme sul singolo perché segua una norma, per esempio sposarsi. Finché chi la segue è abbastanza numeroso, la pressione <i>k</i> la conserva; sotto la soglia <i>s</i> lavora contro. Intanto alcune cause esterne spingono ad abbandonarla: la loro somma è <i>u</i>. Il modello è una costruzione di questo sito, non una formula del libro, e i pesi delle cause sono inventati.</p>
+
+  <div class="stage">
+    <figure>
+      <canvas id="pop" role="img" aria-label="Popolazione di 400 individui"></canvas>
+      <figcaption>400 individui. Blu = segue la norma, rosso = l'ha abbandonata in questo passo, chiaro = l'ha adottata in questo passo, grigio = non la segue.</figcaption>
+    </figure>
+    <div>
+      <div class="read">
+        <div>passo<b id="rt">0</b></div>
+        <div class="sim">p simulato<b id="rs"></b></div>
+        <div>p equazione<b id="re"></b></div>
+      </div>
+      <svg id="chart" role="img" aria-label="Frequenza di chi segue la norma nel tempo"></svg>
+      <div class="key"><span>simulazione</span><span class="k2">equazione</span><span class="k4">punto di non ritorno</span></div>
+      <div class="push">
+        <p>Spinta esterna u = <b id="ru"></b>, limite che la pressione può reggere = <b id="rl"></b></p>
+        <div class="bar"><span id="segs"></span><i id="lim"></i></div>
+        <p id="msg" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ctl">
+    <div class="btns">
+      <button class="main" id="play">Avvia</button>
+      <button id="step">Un passo</button>
+      <button id="reset">Ricomincia</button>
+    </div>
+    <h3>Le cause esterne</h3>
+    <div><label for="u0">Autonomia economica delle donne <output id="o0"></output></label><input type="range" id="u0" min="0" max="4" step="0.5" value="1.5"></div>
+    <div><label for="u1">Secolarizzazione <output id="o1"></output></label><input type="range" id="u1" min="0" max="4" step="0.5" value="1.5"></div>
+    <div><label for="u2">Funzioni ottenibili anche altrove <output id="o2"></output></label><input type="range" id="u2" min="0" max="4" step="0.5" value="1"></div>
+    <div><label for="u3">Nuove leggi, come il divorzio <output id="o3"></output></label><input type="range" id="u3" min="0" max="4" step="0.5" value="0.5"></div>
+    <div><label for="u4">Instabilità economica <output id="o4"></output></label><input type="range" id="u4" min="0" max="4" step="0.5" value="0.5"></div>
+    <h3>Il gruppo</h3>
+    <div><label for="k">Forza della pressione k <output id="ok"></output></label><input type="range" id="k" min="0.2" max="1" step="0.05" value="1"></div>
+    <div><label for="s">Soglia s <output id="os"></output></label><input type="range" id="s" min="0.2" max="0.8" step="0.05" value="0.5"></div>
+    <div><label for="p0">Chi segue la norma all'inizio <output id="op"></output></label><input type="range" id="p0" min="0.05" max="1" step="0.05" value="1"></div>
+    <div class="presets">Prove:
+      <button id="pr1">La norma regge, u = 5%</button>
+      <button id="pr2">Poco di più, u = 7%</button>
+      <button id="pr3">Spinta tolta troppo tardi</button>
+      <button id="pr4">Una norma di minoranza</button>
+    </div>
+  </div>
+</div></header>
+
+<section class="band alt"><div class="wrap">
+  <h2>Cosa guardare</h2>
+  <div class="notes">
+    <div><h3>Molte voci concordi</h3><p>Chi non segue la norma cede solo se incontra due persone che la seguono entrambe. A chi la segue può bastare incontrare una sola persona che non lo fa. Conta la concordia, non il singolo parere.</p></div>
+    <div><h3>Una forza che conserva</h3><p>Senza spinte esterne la pressione porta al 100% ciò che è sopra la soglia e a zero ciò che è sotto. Spiega perché una norma dura, non come nasce né se è giusta.</p></div>
+    <div><h3>Cause esterne, crollo interno</h3><p>Nessuna causa deve bastare da sola: conta la somma. Con k = 1 e s = 0,5 la norma regge una spinta del 5% e crolla con il 7%. L'ultima spinta non è per forza la più importante.</p></div>
+    <div><h3>Non si torna indietro</h3><p>Se la frequenza è scesa sotto la soglia, togliere tutte le spinte non basta: ora è la pressione del gruppo a lavorare contro la norma.</p></div>
+    <div><h3>Le semplificazioni</h3><p>Tutti incontrano tutti, le cause si sommano senza influenzarsi e agiscono su ognuno allo stesso modo. Il crollo qui arriva a zero; il matrimonio reale si è indebolito, non è sparito: qualcosa che il modello non contiene lo sostiene ancora.</p></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap"><p>Simulazione ispirata a L. L. Cavalli-Sforza, <i>Evoluzione culturale</i>. Testi e simulazione di Fabrizio Brugnola (VFBrugnola), licenza <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.it">CC BY-NC 4.0</a>.</p></div></footer>
+
+<script>
+{
+const N=400,S=20,MAX=150,U=[0,1,2,3,4],$=id=>document.getElementById(id),pop=$('pop'),svg=$('chart');
+let ag=[],h=[],e=[],timer=null;
+const num=(x,d=2)=>x.toFixed(d).replace('.',',');
+const P=()=>({k:+$('k').value,s:+$('s').value,p0:+$('p0').value,u:U.reduce((a,i)=>a+ +$('u'+i).value,0)/100});
+const limit=p=>p.k*(1-p.s)**2/4;
+// equilibrio instabile: sotto questo livello la norma scompare; null se crolla da qualunque livello
+const tip=p=>{const d=(1-p.s)**2-4*p.u/p.k;return d<0?null:(1+p.s-Math.sqrt(d))/2};
+const freq=()=>ag.filter(x=>x.on).length/N;
+
+function reset(){
+  stop();
+  const ix=Array.from({length:N},(_,i)=>i);
+  for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}
+  ag=ix.map(()=>({on:false,ch:false}));ix.slice(0,Math.round(P().p0*N)).forEach(i=>ag[i].on=true);
+  h=[freq()];e=[h[0]];draw();
+}
+function step(){
+  if(h.length>MAX)return stop();
+  const {k,s,u}=P(),old=ag.map(x=>x.on),meet=()=>old[Math.floor(Math.random()*N)];
+  ag.forEach((x,i)=>{
+    const r=Math.random();
+    if(old[i])x.on=!(r<u+(meet()?0:k*s));
+    else x.on=meet()&&meet()&&r<k;
+    x.ch=x.on!==old[i];
+  });
+  h.push(freq());
+  const p=e[e.length-1];e.push(Math.max(0,p+k*p*(1-p)*(p-s)-u*p));
+  if(h.length>MAX)stop();
+  draw();
+}
+
+function col(v){const d=document.createElement('i');d.style.color=`var(${v})`;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c}
+function drawPop(){
+  const w=pop.clientWidth,dpr=devicePixelRatio||1;
+  pop.width=w*dpr;pop.height=w*dpr;
+  const x=pop.getContext('2d');x.scale(dpr,dpr);
+  const cell=w/S,on=col('--blue'),nw=col('--new'),lost=col('--lost'),off=col('--off');
+  ag.forEach((a,i)=>{
+    x.beginPath();x.arc((i%S+.5)*cell,(Math.floor(i/S)+.5)*cell,cell*(a.on||a.ch?.36:.25),0,Math.PI*2);
+    x.fillStyle=a.on?(a.ch?nw:on):a.ch?lost:off;x.fill();
+  });
+}
+function drawChart(){
+  const W=svg.clientWidth,H=svg.clientHeight,L=34,R=8,T=8,B=26,n=Math.max(60,h.length-1);
+  const X=i=>L+(W-L-R)*i/n,Y=v=>T+(H-T-B)*(1-v);
+  const line=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+  let g='';
+  [0,.25,.5,.75,1].forEach(v=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--mute)">${num(v,v%1?2:0)}</text>`});
+  for(let i=0;i<=n;i+=n>60?50:20)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="13" fill="var(--mute)">${i}</text>`;
+  const t=tip(P());
+  if(t!==null)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--lost)" stroke-width="2"/>`;
+  g+=`<path d="${line(h)}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round"/>`;
+  g+=`<path d="${line(e)}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  svg.innerHTML=g;
+}
+function draw(){
+  drawPop();drawChart();
+  $('rt').textContent=h.length-1;$('rs').textContent=num(h[h.length-1]);$('re').textContent=num(e[e.length-1]);
+}
+function labels(){
+  const p=P(),l=limit(p),t=tip(p);
+  U.forEach(i=>{$('o'+i).textContent=num(+$('u'+i).value,1)+'%'});
+  $('ok').textContent=num(p.k);$('os').textContent=num(p.s);$('op').textContent=Math.round(p.p0*100)+'%';
+  $('ru').textContent=num(p.u*100,1)+'%';$('rl').textContent=num(l*100,1)+'%';
+  $('segs').innerHTML=U.map(i=>`<u style="width:${+$('u'+i).value/20*100}%;background:var(--a${i})"></u>`).join('');
+  $('lim').style.left=l/.2*100+'%';
+  $('msg').textContent=t===null?'La spinta supera il limite: la norma crolla da qualunque livello.':'La spinta è entro il limite: la norma regge finché la segue più del '+Math.round(t*100)+'%.';
+}
+function play(){
+  if(timer)return stop();
+  if(h.length>MAX)reset();
+  timer=setInterval(step,matchMedia('(prefers-reduced-motion: reduce)').matches?500:130);$('play').textContent='Pausa';
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Avvia'}
+function set(us,p0){us.forEach((v,i)=>$('u'+i).value=v);$('p0').value=p0;$('k').value=1;$('s').value=.5;labels();reset()}
+
+$('play').addEventListener('click',play);
+$('step').addEventListener('click',()=>{stop();step()});
+$('reset').addEventListener('click',reset);
+[...U.map(i=>'u'+i),'k','s'].forEach(id=>$(id).addEventListener('input',()=>{labels();drawChart()}));
+$('p0').addEventListener('input',()=>{labels();reset()});
+$('pr1').addEventListener('click',()=>{set([1.5,1.5,1,.5,.5],1);play()});
+$('pr2').addEventListener('click',()=>{set([2,2,1.5,1,.5],1);play()});
+$('pr3').addEventListener('click',()=>{
+  set([2,2,2,2,2],1);
+  while(h[h.length-1]>.38&&h.length<100)step();
+  U.forEach(i=>$('u'+i).value=0);labels();draw();play();
+});
+$('pr4').addEventListener('click',()=>{set([0,0,0,0,0],.35);play()});
+
+const ro=new ResizeObserver(()=>{drawPop();drawChart()});ro.observe(svg);ro.observe(pop);
+const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+labels();reset();
+for(let i=0;i<20;i++)step();
+}
+</script>
+</body>
+</html>
