@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trasmissione verticale uniparentale</title>
+<meta name="description" content="Simulazione interattiva della trasmissione verticale uniparentale della cultura, p' = b p. Cento linee di discendenza scendono di generazione in generazione: ogni figlio riceve il carattere dal suo unico genitore con probabilità b, e un grafico confronta la simulazione con l'equazione. Si regolano b e i portatori iniziali. Eredità culturale da genitori a figli, decadimento geometrico.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mute:light-dark(#6b6f7a,#9a9db0);--line:light-dark(#dfe1e6,#2a2c3d);--blue:light-dark(#1d2bd8,#7d87ff);--new:light-dark(#8a93f0,#c4c9ff);--lost:light-dark(#d1382c,#ff7a6b);--off:light-dark(#d3d6dd,#3a3d52);--panel:light-dark(#f3f4f7,#151726)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:600 clamp(32px,5vw,48px)/1.05 Spectral,Georgia,serif;margin:0 0 10px}
+h2{font:600 26px/1.15 Spectral,Georgia,serif;margin:0 0 14px}
+.eq{font:500 22px/1.3 Spectral,Georgia,serif;margin:0 0 6px}
+.eq i{font-style:italic}
+.lead{color:var(--mute);max-width:68ch;margin:0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(16px,3vw,40px);margin-top:28px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}
+canvas{width:100%;aspect-ratio:1;display:block}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.read{display:flex;flex-wrap:wrap;gap:8px 28px;margin-bottom:10px}
+.read div{font-size:14px;color:var(--mute)}
+.read b{display:block;font:600 34px/1.1 Spectral,Georgia,serif;color:var(--ink)}
+.read .sim b{color:var(--blue)}
+svg{width:100%;height:300px;display:block;overflow:visible}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:6px}
+.key span::before{content:"";display:inline-block;width:22px;height:0;border-top:3px solid var(--blue);vertical-align:middle;margin-right:6px}
+.key .k2::before{border-top:2px dashed var(--mute)}
+.key .k3::before{border-top:1.5px solid var(--new)}
+.ctl{background:var(--panel);margin-top:28px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 28px}
+label{display:block;font-size:14px;font-weight:500}
+label output{float:right;font-weight:600;color:var(--blue)}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select{width:100%;font:16px Inter,sans-serif;height:44px;margin-top:6px;padding:0 10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;grid-column:1/-1}
+button{font:500 16px Inter,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+:root[data-theme=dark] button.main{color:#0d0e18}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.main{color:#0d0e18}}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:4px 0 0}
+.presets{display:flex;flex-wrap:wrap;gap:10px;align-items:center;grid-column:1/-1;font-size:14px;color:var(--mute)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px 36px}
+.notes h3{font:600 19px/1.2 Spectral,Georgia,serif;margin:0 0 6px}
+.notes p{margin:0;font-size:16px}
+.alt{background:var(--panel)}
+.nav{font-size:15px;margin:0 0 18px}.nav a,footer a{color:var(--blue)}footer{font-size:14px;color:var(--mute)}footer p{margin:0;max-width:75ch}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <p class="nav"><a href="index.html">Tutte le simulazioni</a> · <a href="orizzontale.html">Trasmissione orizzontale</a></p>
+  <h1>Trasmissione verticale uniparentale</h1>
+  <p class="eq"><i>p′</i> = <i>b</i> · <i>p</i></p>
+  <p class="lead">Ogni figlio può ricevere il carattere da un solo genitore. Se quel genitore è un portatore, glielo trasmette con probabilità <i>b</i>; se non lo è, il figlio non lo riceve. Un passo è una generazione.</p>
+
+  <div class="stage">
+    <figure>
+      <canvas id="pop" role="img" aria-label="Cento linee di discendenza, una per colonna, che scendono di generazione in generazione"></canvas>
+      <figcaption>100 linee di discendenza, una per colonna; ogni riga è una generazione, dall'alto in basso. Blu = portatore, rosso = primo figlio che non riceve il carattere, grigio = non portatore.</figcaption>
+    </figure>
+    <div>
+      <div class="read">
+        <div>generazione<b id="rt">0</b></div>
+        <div class="sim">p simulato<b id="rs">0,50</b></div>
+        <div>p equazione<b id="re">0,50</b></div>
+        <div>p si dimezza in<b id="rh"></b></div>
+      </div>
+      <svg id="chart" role="img" aria-label="Frequenza dei portatori nelle generazioni"></svg>
+      <div class="key"><span>simulazione</span><span class="k2">equazione</span></div>
+    </div>
+  </div>
+
+  <div class="ctl">
+    <div class="btns">
+      <button class="main" id="play">Avvia</button>
+      <button id="step">Una generazione</button>
+      <button id="reset">Ricomincia</button>
+    </div>
+    <div>
+      <label for="b">Probabilità di trasmissione b <output id="ob"></output></label>
+      <input type="range" id="b" min="0" max="1" step="0.01" value="0.9">
+    </div>
+    <div>
+      <label for="p0">Portatori iniziali <output id="op0"></output></label>
+      <input type="range" id="p0" min="0.05" max="1" step="0.05" value="0.5">
+    </div>
+    <div class="presets">Prove:
+      <button id="pr1">Copia perfetta, b = 1</button>
+      <button id="pr2">Quasi perfetta, b = 0,95</button>
+      <button id="pr3">Buona, b = 0,9</button>
+      <button id="pr4">Una volta su due, b = 0,5</button>
+    </div>
+  </div>
+</div></header>
+
+<section class="band alt"><div class="wrap">
+  <h2>Cosa guardare</h2>
+  <div class="notes">
+    <div><h3>Conserva o perde</h3><p>b è una probabilità, quindi sta tra 0 e 1. Con b = 1 la frequenza resta ferma, con ogni altro valore scende. Per questa sola via un carattere non può diffondersi.</p></div>
+    <div><h3>Il filo spezzato</h3><p>Dove un figlio non riceve il carattere, la linea diventa grigia e non torna più blu: nessuno, a valle, può ridarglielo. Per recuperarlo serve un'altra via, come il contatto tra pari.</p></div>
+    <div><h3>Le perdite si sommano</h3><p>Con b = 0,95 ogni generazione perde solo un portatore su venti, ma dopo dieci generazioni ne resta circa il 60% di quelli iniziali. Con b = 0,9 ne resta il 35%.</p></div>
+    <div><h3>Il paragone con i geni</h3><p>Il DNA mitocondriale passa dalla madre, il cromosoma Y dal padre: anche qui conta un solo genitore, ma la copia è quasi perfetta e b è vicinissimo a 1. Nella cultura può essere molto più basso.</p></div>
+    <div><h3>Le semplificazioni</h3><p>Ogni genitore ha un solo figlio, quindi la popolazione non cambia; b è uguale per tutti; portatori e non portatori hanno la stessa discendenza. Le differenze dall'equazione sono dovute al caso: cento linee sono poche.</p></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap"><p>Simulazione ispirata a L. L. Cavalli-Sforza, <i>Evoluzione culturale</i>. Testi e simulazione di Fabrizio Brugnola (VFBrugnola), licenza <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.it">CC BY-NC 4.0</a>.</p></div></footer>
+
+<script>
+{
+const N=100,GEN=30,$=id=>document.getElementById(id);
+const pop=$('pop'),svg=$('chart');
+let rows=[],hist=[],eqh=[],timer=null;
+const num=(x,d=2)=>x.toFixed(d).replace('.',',');
+const P=()=>({b:+$('b').value,p0:+$('p0').value});
+const freq=r=>r.filter(Boolean).length/N;
+
+function reset(){
+  stop();
+  const k=Math.round(P().p0*N),ix=Array.from({length:N},(_,i)=>i);
+  for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}
+  const first=Array(N).fill(false);ix.slice(0,k).forEach(i=>first[i]=true);
+  rows=[first];hist=[freq(first)];eqh=[hist[0]];
+  draw();
+}
+function step(){
+  if(rows.length>GEN)return stop();
+  const b=P().b,next=rows[rows.length-1].map(on=>on&&Math.random()<b);
+  rows.push(next);hist.push(freq(next));eqh.push(eqh[eqh.length-1]*b);
+  if(rows.length>GEN)stop();
+  draw();
+}
+
+function col(v){const d=document.createElement('i');d.style.color=`var(${v})`;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c}
+
+function drawPop(){
+  const w=pop.clientWidth,dpr=devicePixelRatio||1;
+  pop.width=w*dpr;pop.height=w*dpr;
+  const x=pop.getContext('2d');x.scale(dpr,dpr);
+  const cw=w/N,rh=w/(GEN+1),on=col('--blue'),lost=col('--lost'),off=col('--off');
+  rows.forEach((r,g)=>r.forEach((v,i)=>{
+    const l=!v&&g>0&&rows[g-1][i],f=v||l?.72:.3;
+    x.fillStyle=v?on:l?lost:off;
+    x.fillRect(i*cw+cw*(1-f)/2,g*rh,cw*f,l?rh*.6:rh+.5);
+  }));
+}
+
+function drawChart(){
+  const W=svg.clientWidth,H=svg.clientHeight,L=34,R=8,T=8,B=26;
+  const X=i=>L+(W-L-R)*i/GEN,Y=v=>T+(H-T-B)*(1-v);
+  const line=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+  let s='';
+  [0,.25,.5,.75,1].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--mute)">${num(v,v%1?2:0)}</text>`});
+  for(let i=0;i<=GEN;i+=10)s+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="13" fill="var(--mute)">${i}</text>`;
+  s+=`<path d="${line(eqh)}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  s+=`<path d="${line(hist)}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round"/>`;
+  svg.innerHTML=s;
+}
+function draw(){
+  drawPop();drawChart();
+  $('rt').textContent=rows.length-1;
+  $('rs').textContent=num(hist[hist.length-1]);$('re').textContent=num(eqh[eqh.length-1]);
+}
+function labels(){
+  const p=P();$('ob').textContent=num(p.b);$('op0').textContent=Math.round(p.p0*100)+'%';
+  $('rh').textContent=p.b===1?'mai':p.b<=.5?'≤ 1 gen.':num(Math.log(.5)/Math.log(p.b),1)+' gen.';
+}
+function play(){
+  if(timer)return stop();
+  if(rows.length>GEN)reset();
+  timer=setInterval(step,matchMedia('(prefers-reduced-motion: reduce)').matches?700:280);$('play').textContent='Pausa';
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Avvia'}
+function set(b){$('b').value=b;labels();reset();play()}
+
+$('play').addEventListener('click',play);
+$('step').addEventListener('click',()=>{stop();step()});
+$('reset').addEventListener('click',reset);
+$('b').addEventListener('input',labels);
+$('p0').addEventListener('input',()=>{labels();reset()});
+[['pr1',1],['pr2',.95],['pr3',.9],['pr4',.5]].forEach(([id,b])=>$(id).addEventListener('click',()=>set(b)));
+
+const ro=new ResizeObserver(()=>{drawPop();drawChart()});ro.observe(svg);ro.observe(pop);
+const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+labels();reset();
+for(let i=0;i<12;i++)step();
+}
+</script>
+</body>
+</html>

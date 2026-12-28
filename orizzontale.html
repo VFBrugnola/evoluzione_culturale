@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trasmissione orizzontale</title>
+<meta name="description" content="Simulazione interattiva della trasmissione orizzontale della cultura secondo il modello p' = p + c p (1 − p). Una popolazione di 400 individui adotta un carattere per contatto tra pari, mentre un grafico confronta la curva a S simulata con quella dell'equazione. Si possono cambiare efficacia, portatori iniziali, gruppi chiusi con pochi ponti e abbandoni. Modello logistico, diffusione delle innovazioni.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mute:light-dark(#6b6f7a,#9a9db0);--line:light-dark(#dfe1e6,#2a2c3d);--blue:light-dark(#1d2bd8,#7d87ff);--new:light-dark(#8a93f0,#c4c9ff);--off:light-dark(#d3d6dd,#3a3d52);--panel:light-dark(#f3f4f7,#151726)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:600 clamp(32px,5vw,48px)/1.05 Spectral,Georgia,serif;margin:0 0 10px}
+h2{font:600 26px/1.15 Spectral,Georgia,serif;margin:0 0 14px}
+.eq{font:500 22px/1.3 Spectral,Georgia,serif;margin:0 0 6px}
+.eq i{font-style:italic}
+.lead{color:var(--mute);max-width:68ch;margin:0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(16px,3vw,40px);margin-top:28px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}
+canvas{width:100%;aspect-ratio:1;display:block}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.read{display:flex;flex-wrap:wrap;gap:8px 28px;margin-bottom:10px}
+.read div{font-size:14px;color:var(--mute)}
+.read b{display:block;font:600 34px/1.1 Spectral,Georgia,serif;color:var(--ink)}
+.read .sim b{color:var(--blue)}
+svg{width:100%;height:300px;display:block;overflow:visible}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:6px}
+.key span::before{content:"";display:inline-block;width:22px;height:0;border-top:3px solid var(--blue);vertical-align:middle;margin-right:6px}
+.key .k2::before{border-top:2px dashed var(--mute)}
+.key .k3::before{border-top:1.5px solid var(--new)}
+.ctl{background:var(--panel);margin-top:28px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 28px}
+label{display:block;font-size:14px;font-weight:500}
+label output{float:right;font-weight:600;color:var(--blue)}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select{width:100%;font:16px Inter,sans-serif;height:44px;margin-top:6px;padding:0 10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;grid-column:1/-1}
+button{font:500 16px Inter,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+:root[data-theme=dark] button.main{color:#0d0e18}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.main{color:#0d0e18}}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:4px 0 0}
+.presets{display:flex;flex-wrap:wrap;gap:10px;align-items:center;grid-column:1/-1;font-size:14px;color:var(--mute)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px 36px}
+.notes h3{font:600 19px/1.2 Spectral,Georgia,serif;margin:0 0 6px}
+.notes p{margin:0;font-size:16px}
+.alt{background:var(--panel)}
+.nav{font-size:15px;margin:0 0 18px}.nav a,footer a{color:var(--blue)}footer{font-size:14px;color:var(--mute)}footer p{margin:0;max-width:75ch}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <p class="nav"><a href="index.html">Tutte le simulazioni</a> · <a href="verticale.html">Trasmissione verticale uniparentale</a></p>
+  <h1>Trasmissione orizzontale</h1>
+  <p class="eq"><i>p′</i> = <i>p</i> + <i>c</i> · <i>p</i> (1 − <i>p</i>)</p>
+  <p class="lead">Ogni passo, chi non ha il carattere incontra una persona a caso: se è un portatore, lo adotta con probabilità <i>c</i>. In media è esattamente l'equazione di Cavalli-Sforza. Cambia le ipotesi e guarda quando la simulazione si stacca dalla curva teorica.</p>
+
+  <div class="stage">
+    <figure>
+      <canvas id="pop" aria-label="Popolazione di 400 individui"></canvas>
+      <figcaption id="cap">400 individui. Pieno = portatore, chiaro = convertito in questo passo, grigio = non portatore.</figcaption>
+    </figure>
+    <div>
+      <div class="read">
+        <div>passo<b id="rt">0</b></div>
+        <div class="sim">p simulato<b id="rs">0,10</b></div>
+        <div>p equazione<b id="re">0,10</b></div>
+      </div>
+      <svg id="chart" role="img" aria-label="Frequenza dei portatori nel tempo"></svg>
+      <div class="key"><span>simulazione</span><span class="k2">equazione</span><span class="k3" id="kg" hidden>i quattro gruppi</span></div>
+    </div>
+  </div>
+
+  <div class="ctl">
+    <div class="btns">
+      <button class="main" id="play">Avvia</button>
+      <button id="step">Un passo</button>
+      <button id="reset">Ricomincia</button>
+    </div>
+    <div>
+      <label for="c">Efficacia c <output id="oc"></output></label>
+      <input type="range" id="c" min="0.05" max="1" step="0.05" value="1">
+    </div>
+    <div>
+      <label for="p0">Portatori iniziali <output id="op0"></output></label>
+      <input type="range" id="p0" min="0.01" max="0.5" step="0.01" value="0.1">
+    </div>
+    <div>
+      <label for="mix">Chi incontra chi</label>
+      <select id="mix">
+        <option value="all">Tutti con tutti</option>
+        <option value="groups">Quattro gruppi chiusi</option>
+      </select>
+    </div>
+    <div id="bbox">
+      <label for="b">Incontri fuori dal gruppo (ponti) <output id="ob"></output></label>
+      <input type="range" id="b" min="0" max="0.5" step="0.01" value="0.03">
+      <p class="hint">Con i gruppi, i portatori iniziali stanno tutti nel gruppo in alto a sinistra.</p>
+    </div>
+    <div>
+      <label for="a">Abbandono per passo <output id="oa"></output></label>
+      <input type="range" id="a" min="0" max="0.3" step="0.01" value="0">
+    </div>
+    <div class="presets">Prove:
+      <button id="pr1">L'esempio di base</button>
+      <button id="pr2">Gruppi con pochi ponti</button>
+      <button id="pr3">Con abbandoni</button>
+    </div>
+  </div>
+</div></header>
+
+<section class="band alt"><div class="wrap">
+  <h2>Cosa guardare</h2>
+  <div class="notes">
+    <div><h3>La S</h3><p>Con tutti che incontrano tutti, i punti blu seguono la linea tratteggiata: lenti all'inizio, rapidissimi a metà, lenti alla fine. Le piccole differenze sono il caso: 400 persone sono poche.</p></div>
+    <div><h3>I gruppi chiusi</h3><p>Con pochi ponti il carattere satura il primo gruppo e poi aspetta. Ogni gruppo ha la sua S, sfalsata nel tempo, e la curva totale fa i gradini. Alza i ponti e i gradini si fondono.</p></div>
+    <div><h3>Gli abbandoni</h3><p>Se una parte dei portatori lascia il carattere, non si arriva più al 100%: la curva si ferma dove nuove adozioni e abbandoni si bilanciano, all'incirca a 1 − a/c.</p></div>
+    <div><h3>c e la velocità</h3><p>Senza abbandoni, c più piccolo rallenta tutto ma non cambia l'esito: alla fine tutti portatori. Prova c = 0,2.</p></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap"><p>Simulazione ispirata a L. L. Cavalli-Sforza, <i>Evoluzione culturale</i>. Testi e simulazione di Fabrizio Brugnola (VFBrugnola), licenza <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.it">CC BY-NC 4.0</a>.</p></div></footer>
+
+<script>
+{
+const N=400,S=20,G=4,$=id=>document.getElementById(id);
+const pop=$('pop'),svg=$('chart');
+let ag=[],hist=[],ghist=[],eqh=[],t=0,timer=null;
+const num=(x,d=2)=>x.toFixed(d).replace('.',',');
+const P=()=>({c:+$('c').value,p0:+$('p0').value,mix:$('mix').value,b:+$('b').value,a:+$('a').value});
+const grp=i=>{const x=i%S,y=Math.floor(i/S);return (y<S/2?0:2)+(x<S/2?0:1)};
+
+function reset(){
+  const p=P();stop();t=0;
+  ag=Array.from({length:N},(_,i)=>({g:grp(i),on:false,nw:false}));
+  const k=Math.round(p.p0*N);
+  let pool=p.mix==='groups'?ag.filter(x=>x.g===0):ag.slice();
+  pool.sort(()=>Math.random()-.5);
+  pool.slice(0,Math.min(k,pool.length)).forEach(x=>x.on=true);
+  hist=[freq()];ghist=[gfreq()];eqh=[hist[0]];
+  draw();
+}
+const freq=()=>ag.filter(x=>x.on).length/N;
+const gfreq=()=>[0,1,2,3].map(g=>{const m=ag.filter(x=>x.g===g);return m.filter(x=>x.on).length/m.length});
+const byG=()=>[0,1,2,3].map(g=>ag.filter(x=>x.g===g));
+
+function step(){
+  const p=P(),old=ag.map(x=>x.on),gs=byG();
+  ag.forEach((x,i)=>{
+    x.nw=false;
+    if(old[i]){if(Math.random()<p.a)x.on=false;return}
+    let m;
+    if(p.mix==='all')m=Math.floor(Math.random()*N);
+    else{
+      let g=x.g;
+      if(Math.random()<p.b){const o=[0,1,2,3].filter(k=>k!==x.g);g=o[Math.floor(Math.random()*3)]}
+      const list=gs[g];m=ag.indexOf(list[Math.floor(Math.random()*list.length)]);
+    }
+    if(old[m]&&Math.random()<p.c){x.on=true;x.nw=true}
+  });
+  t++;
+  const e=eqh[eqh.length-1];eqh.push(e+p.c*e*(1-e));
+  hist.push(freq());ghist.push(gfreq());
+  draw();
+  if(t>=300)stop();
+}
+
+function col(v){const s=getComputedStyle(document.documentElement).getPropertyValue(v).trim();const d=document.createElement('i');d.style.color=s;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c}
+
+function drawPop(){
+  const w=pop.clientWidth,dpr=devicePixelRatio||1;
+  pop.width=w*dpr;pop.height=w*dpr;
+  const x=pop.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,w);
+  const groups=P().mix==='groups',gap=groups?w*.04:0,cell=(w-gap)/S,r=cell*.36;
+  const cOn=col('--blue'),cNew=col('--new'),cOff=col('--off');
+  ag.forEach((a,i)=>{
+    const cx=i%S,cy=Math.floor(i/S);
+    const px=cx*cell+cell/2+(cx>=S/2?gap:0),py=cy*cell+cell/2+(cy>=S/2?gap:0);
+    x.beginPath();x.arc(px,py,a.on?r:r*.7,0,Math.PI*2);
+    x.fillStyle=a.on?(a.nw?cNew:cOn):cOff;x.fill();
+  });
+}
+
+function drawChart(){
+  const W=svg.clientWidth,H=svg.clientHeight,L=34,R=8,T=8,B=26;
+  const n=Math.max(40,hist.length-1),X=i=>L+(W-L-R)*i/n,Y=v=>T+(H-T-B)*(1-v);
+  const line=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+  let s='';
+  [0,.25,.5,.75,1].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--mute)">${num(v,v%1?2:0)}</text>`});
+  const tk=n<=40?10:n<=100?20:50;
+  for(let i=0;i<=n;i+=tk)s+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="13" fill="var(--mute)">${i}</text>`;
+  if(P().mix==='groups')[0,1,2,3].forEach(g=>{s+=`<path d="${line(ghist.map(h=>h[g]))}" fill="none" stroke="var(--new)" stroke-width="1.5"/>`});
+  s+=`<path d="${line(eqh)}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  s+=`<path d="${line(hist)}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round"/>`;
+  svg.innerHTML=s;
+}
+
+function draw(){
+  drawPop();drawChart();
+  $('rt').textContent=t;$('rs').textContent=num(hist[hist.length-1]);$('re').textContent=num(eqh[eqh.length-1]);
+  const g=P().mix==='groups';$('kg').hidden=!g;$('bbox').style.display=g?'':'none';
+}
+function labels(){const p=P();$('oc').textContent=num(p.c);$('op0').textContent=Math.round(p.p0*100)+'%';$('ob').textContent=Math.round(p.b*100)+'%';$('oa').textContent=Math.round(p.a*100)+'%'}
+
+function play(){if(timer)return stop();timer=setInterval(step,matchMedia('(prefers-reduced-motion: reduce)').matches?700:280);$('play').textContent='Pausa'}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Avvia'}
+function set(o){for(const k in o)$(k).value=o[k];labels();reset();play()}
+
+$('play').addEventListener('click',play);
+$('step').addEventListener('click',()=>{stop();step()});
+$('reset').addEventListener('click',reset);
+['c','a','b'].forEach(id=>$(id).addEventListener('input',()=>{labels();draw()}));
+['p0','mix'].forEach(id=>$(id).addEventListener('input',()=>{labels();reset()}));
+$('pr1').addEventListener('click',()=>set({mix:'all',c:1,p0:.1,a:0,b:.03}));
+$('pr2').addEventListener('click',()=>set({mix:'groups',c:.8,p0:.05,a:0,b:.02}));
+$('pr3').addEventListener('click',()=>set({mix:'all',c:.6,p0:.05,a:.15,b:.03}));
+
+const ro=new ResizeObserver(()=>{drawPop();drawChart()});ro.observe(svg);ro.observe(pop);
+const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+labels();reset();
+}
+</script>
+</body>
+</html>
